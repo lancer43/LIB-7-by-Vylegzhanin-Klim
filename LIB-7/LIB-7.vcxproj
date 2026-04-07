@@ -123,8 +123,8 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="LIB-7.cpp" />
-    <ClCompile Include="matrix22.cpp" />
+    <ClCompile Include="LIB-7.c" />
+    <ClCompile Include="matrix22.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="matrix22.h" />

@@ -6,7 +6,6 @@
 #include <math.h>
 #include <string.h>
 #include <ctype.h>
-#include <stdio.h>
 
 const matrix22_t MATRIX22_ZERO = { 0, 0, 0, 0 };
 const matrix22_t MATRIX22_IDENTITY = { 1, 0, 0, 1 };
@@ -29,7 +28,7 @@ void Matrix22SetIdentity(matrix22_t* m) {
 }
 
 matrix22_t Matrix22Add(const matrix22_t* a, const matrix22_t* b) {
-    matrix22_t result;
+    matrix22_t result = MATRIX22_ZERO;
     if (a && b) {
         result.a = a->a + b->a;
         result.b = a->b + b->b;
@@ -40,7 +39,7 @@ matrix22_t Matrix22Add(const matrix22_t* a, const matrix22_t* b) {
 }
 
 matrix22_t Matrix22Sub(const matrix22_t* a, const matrix22_t* b) {
-    matrix22_t result;
+    matrix22_t result = MATRIX22_ZERO;
     if (a && b) {
         result.a = a->a - b->a;
         result.b = a->b - b->b;
@@ -62,7 +61,7 @@ matrix22_t Matrix22Mul(const matrix22_t* a, const matrix22_t* b) {
 }
 
 matrix22_t Matrix22MulDouble(const matrix22_t* m, double scalar) {
-    matrix22_t result;
+    matrix22_t result = MATRIX22_ZERO;
     if (m) {
         result.a = m->a * scalar;
         result.b = m->b * scalar;
@@ -90,7 +89,7 @@ int Matrix22Inverse(const matrix22_t* m, matrix22_t* result) {
     if (!m || !result) return 0;
 
     double det = Matrix22Determinant(m);
-    if (fabs(det) < 1e-12) { // проверка на вырожденность
+    if (fabs(det) < 1e-12) {
         return 0;
     }
 
@@ -104,7 +103,7 @@ int Matrix22Inverse(const matrix22_t* m, matrix22_t* result) {
 }
 
 matrix22_t Matrix22Transpose(const matrix22_t* m) {
-    matrix22_t result;
+    matrix22_t result = MATRIX22_ZERO;
     if (m) {
         result.a = m->a;
         result.b = m->c;
@@ -114,28 +113,26 @@ matrix22_t Matrix22Transpose(const matrix22_t* m) {
     return result;
 }
 
-double Matrix22Element(const matrix22_t* m, int row, int col) {
-    if (!m) return NAN;
+double* Matrix22Element(matrix22_t* m, int row, int col) {
+    if (!m) return NULL;
 
-    if (row == 0 && col == 0) return m->a;
-    if (row == 0 && col == 1) return m->b;
-    if (row == 1 && col == 0) return m->c;
-    if (row == 1 && col == 1) return m->d;
+    if (row == 0 && col == 0) return &(m->a);
+    if (row == 0 && col == 1) return &(m->b);
+    if (row == 1 && col == 0) return &(m->c);
+    if (row == 1 && col == 1) return &(m->d);
 
-    return NAN; // индекс вне диапазона
+    return NULL;
 }
 
 int Matrix22Parse(const char* str, matrix22_t* result) {
     if (!str || !result) return 0;
 
-    // пропускаем пробелы в начале
     while (*str == ' ' || *str == '\n' || *str == '\t' || *str == '\r') {
         str++;
     }
 
     double a, b, c, d;
 
-    // пробуем разные варианты формата
     int n = sscanf(str, "{{%lf,%lf},{%lf,%lf}}", &a, &b, &c, &d);
     if (n != 4)
         n = sscanf(str, "{{%lf , %lf} , {%lf , %lf}}", &a, &b, &c, &d);
